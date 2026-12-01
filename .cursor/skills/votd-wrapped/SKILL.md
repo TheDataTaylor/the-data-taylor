@@ -46,6 +46,6 @@ Then open the page and confirm slide 2's count matches `total`, the logo link is
 
 ## Site template
 
-`template.html` is the slideshow plus the site chrome: favicon, analytics, the square-logo link to `index.html` under the progress bar, extra top padding on full slides so that logo does not cover the grids, and the hosted-page thumbnail warning. Keep those when changing the template. `__DATA__` and `__YEAR__` must stay exactly as written; the script replaces them.
+`template.html` is the slideshow plus the site chrome: favicon, analytics, the square-logo link to `index.html` under the progress bar, the Sound toggle at the top left (plays `assets/audio/wrapped-in-energy.m4a`, off until the listener turns it on), extra top padding on full slides so that logo does not cover the grids, and the hosted-page thumbnail warning. Keep those when changing the template. `__DATA__` and `__YEAR__` must stay exactly as written; the script replaces them.
 
 Thumbnails and profile photos load from public.tableau.com in the browser. A local file preview that blocks other sites will not show them. Do not HEAD-check thumbnail URLs; those requests 404 while GET works.

@@ -78,9 +78,18 @@ a.avc[href]:hover,a.av[href]:hover,a.avc[href]:focus-visible,a.av[href]:focus-vi
 .home-link img{display:block;height:48px;width:auto}
 .home-link:hover,.home-link:focus-visible{transform:scale(1.05)}
 .home-link:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.sound{position:fixed;z-index:21;top:calc(max(14px,env(safe-area-inset-top)) + 18px);left:max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;height:60px;padding:0 16px 0 14px;font:500 14px/1 var(--mono);letter-spacing:.04em;color:var(--ink);background:var(--cream);border:0;border-radius:999px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;transition:transform .15s,background .2s}
+.sound:hover,.sound:focus-visible{transform:scale(1.05)}
+.sound:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.sound[aria-pressed="true"]{background:var(--lime)}
+.sound .ico{display:block;flex:none}
+.sound .waves{opacity:0}
+.sound[aria-pressed="true"] .waves{opacity:1}
+.sound[aria-pressed="true"] .mute{opacity:0}
 @media (max-width:680px){
   .home-link{padding:5px 12px}
   .home-link img{height:40px}
+  .sound{height:50px;padding:0 12px 0 10px;font-size:12px;gap:6px}
 }
 
 /* month grid */
@@ -248,6 +257,8 @@ button.mbar:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
 <div class="stage" id="stage"></div>
 <div class="bars" id="bars" role="group" aria-label="Jump to slide"></div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox" id="mbox"></div></div>
+<audio id="bed" src="assets/audio/wrapped-in-energy.m4a" loop preload="auto"></audio>
+<button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Turn background music on"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><g class="waves" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 9a4 4 0 010 6"/><path d="M18.4 6.6a7.2 7.2 0 010 10.8"/></g><path class="mute" d="M16.2 9.2l4.8 5.6M21 9.2l-4.8 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Sound</span></button>
 <a class="home-link" href="index.html" aria-label="The Data Taylor"><img src="assets/Logos/Logo_Square.png" alt="" width="1100" height="558"></a>
 <nav class="nav" aria-label="Slides"><button id="prev" type="button" aria-label="Previous slide">← Back</button><span class="pos" id="pos" aria-live="polite"></span><button id="next" type="button" aria-label="Next slide">Next →</button></nav>
 
@@ -353,15 +364,14 @@ function highlightPerson(el, id){
 // Circles of every person's profile photo, scattered at random (seeded), all the same size, around the text of the slide.
 function layoutAvatars(el, list){
   const box = el.querySelector('.avs'), W = el.clientWidth, H = el.clientHeight, top = 26, bottom = H - 66, n = list.length;
-  const logoEl = document.querySelector('.home-link'), lr = logoEl ? logoEl.getBoundingClientRect() : null;
-  const logo = lr ? { l: lr.left - 12, r: lr.right + 8, t: lr.top - 8, b: lr.bottom + 12 } : null;
+  const chrome = [...document.querySelectorAll('.home-link, .sound')].map(el => { const r = el.getBoundingClientRect(); return { l: r.left - 12, r: r.right + 8, t: r.top - 8, b: r.bottom + 12 }; });
   // text box from layout offsets, which ignore the pop-in transform that is still moving when this runs
   const ct = el.querySelector('.content'), kids = [...ct.children];
   const ex = { l: Math.min(...kids.map(k => ct.offsetLeft + k.offsetLeft)), r: Math.max(...kids.map(k => ct.offsetLeft + k.offsetLeft + k.offsetWidth)),
                t: Math.min(...kids.map(k => ct.offsetTop + k.offsetTop)), b: Math.max(...kids.map(k => ct.offsetTop + k.offsetTop + k.offsetHeight)) };
   const people = shuffle(list, 11);
   let seed = 20260101; const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
-  const hitsLogo = (cx, cy, sz) => logo && cx + sz / 2 > logo.l && cx - sz / 2 < logo.r && cy + sz / 2 > logo.t && cy - sz / 2 < logo.b;
+  const hitsChrome = (cx, cy, sz) => chrome.some(b => cx + sz / 2 > b.l && cx - sz / 2 < b.r && cy + sz / 2 > b.t && cy - sz / 2 < b.b);
   let placed = [];
   for (let s = Math.max(24, Math.sqrt(W * (bottom - top) * .32 / n)); s >= 12; s -= 1){
     seed = 20260101; placed = [];
@@ -371,7 +381,7 @@ function layoutAvatars(el, list){
       for (let tries = 0; tries < 400 && !ok; tries++){
         const cx = sz / 2 + rnd() * (W - sz), cy = top + sz / 2 + rnd() * (bottom - top - sz);
         if (cx > ex.l - m - sz / 2 && cx < ex.r + m + sz / 2 && cy > ex.t - m - sz / 2 && cy < ex.b + m + sz / 2) continue;
-        if (hitsLogo(cx, cy, sz)) continue;
+        if (hitsChrome(cx, cy, sz)) continue;
         if (placed.some(q => Math.hypot(q.x - cx, q.y - cy) < (q.s + sz) / 2 + 3)) continue;
         placed.push({ x: cx, y: cy, s: sz }); ok = true;
       }
@@ -507,6 +517,7 @@ document.addEventListener('change', e => { const sel = e.target.closest && e.tar
   if (sel) highlightPerson(sel.closest('.slide'), sel.value); });
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('select, input, textarea, .mbar')) return;
   if (!modal.hidden){ if (e.key === 'Escape') closeViz(); return; }
+  if (e.key === ' ' && e.target.closest && e.target.closest('button')) return;
   if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1); else if (e.key === ' '){ e.preventDefault(); go(cur + 1); } });
 let imgOk = 0, imgBad = 0;
 addEventListener('load', e => { if (e.target.tagName === 'IMG') imgOk++; }, true);
@@ -515,6 +526,48 @@ setTimeout(() => { if (imgOk === 0 && imgBad > 0){ const w = document.createElem
   w.innerHTML = 'The thumbnails could not load (' + imgBad + ' blocked). Check your connection and refresh the page.<br><button type="button">Dismiss</button>';
   w.querySelector('button').onclick = () => w.remove(); document.body.appendChild(w); } }, 5000);
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const s = slides[cur]; if (s && s.layout) s.layout(s.el); }, 200); });
+// Wrapped in Energy, the track saved from Suno. Silent until Sound is turned on, and kept under the slides.
+(function(){
+  const btn = document.getElementById('sound'), bed = document.getElementById('bed');
+  let want = false, raf = 0;
+  const LEVEL = 0.45;
+  bed.volume = 0;
+  function fade(to, sec){
+    cancelAnimationFrame(raf);
+    const from = bed.volume, t0 = performance.now(), ms = Math.max(sec, 0.05) * 1000;
+    (function step(now){
+      const k = Math.min(1, (now - t0) / ms);
+      bed.volume = from + (to - from) * k;
+      if (k < 1) raf = requestAnimationFrame(step);
+      else if (to === 0) bed.pause();
+    })(t0);
+  }
+  function label(){
+    btn.setAttribute('aria-pressed', want ? 'true' : 'false');
+    btn.setAttribute('aria-label', want ? 'Turn background music off' : 'Turn background music on');
+  }
+  function setOn(on){
+    want = on;
+    if (on){
+      const started = bed.play();
+      const up = () => fade(LEVEL, 0.6);
+      if (started && started.then) started.then(up).catch(() => { want = false; label(); });
+      else up();
+    } else fade(0, 0.35);
+    label();
+  }
+  btn.addEventListener('click', () => setOn(!want));
+  document.addEventListener('visibilitychange', () => {
+    if (!want) return;
+    if (document.hidden) fade(0, 0.2);
+    else {
+      const started = bed.play();
+      const up = () => fade(LEVEL, 0.4);
+      if (started && started.then) started.then(up);
+      else up();
+    }
+  });
+})();
 go(0);
 </script>
 </body>
