@@ -1,0 +1,15 @@
+---
+description: Add every new public page to sitemap.xml as part of creating it
+alwaysApply: true
+---
+
+# Sitemap
+
+When a new public HTML page is created, add it to `sitemap.xml` in the same change. Do this without being asked.
+
+- Location is `https://thedatataylor.com/<file>`. The homepage is `https://thedatataylor.com/`.
+- `lastmod` is the published date for a blog post (`YYYY-MM-DD`). For any other page, use the date it was added.
+- `changefreq` is `weekly` for the homepage, `blog.html`, and `portfolio.html`. Everything else is `monthly`.
+- `priority` is `1.0` for the homepage, `0.9` for `blog.html`, `0.8` for articles and project pages, `0.7` for a full-screen app that a project page already links to.
+- Also set `lastmod` on the homepage, `blog.html`, or `portfolio.html` when the new page is added to that listing.
+- Leave `.cursor/` templates and other non-public files out. `robots.txt` already points at the sitemap.
