@@ -111,15 +111,21 @@ a.avc[href]:hover,a.av[href]:hover,a.avc[href]:focus-visible,a.av[href]:focus-vi
 .mr .tile span{display:none}
 @media (prefers-reduced-motion:reduce){.mr.run .mtrack{animation-duration:600s}}
 
-/* top people */
-.cards{--th:calc((100vh - 250px)/var(--n) - 22px);display:flex;flex-direction:column;gap:clamp(6px,1.2vh,12px);width:100%}
-.card{background:rgba(18,16,43,.82);border-radius:18px;padding:8px 14px;display:flex;align-items:center;gap:14px;min-width:0}
-.card h3{flex:1;min-width:0;text-align:left;font-size:clamp(15px,2.4vw,28px);line-height:1;text-wrap:balance}
-.card h3 small{display:block;margin-top:5px;font-family:var(--mono);font-weight:400;font-size:clamp(10px,1.2vw,13px);letter-spacing:.08em;color:var(--lime)}
-.card .stack{flex:0 0 auto;width:min(68%,calc(var(--th)*1.621*4 + 24px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.card .tile{width:100%;font-size:10px;padding:5px;border-radius:8px}
+/* top people: two columns, row height from the number of rows */
+.cards{--th:clamp(28px,calc((100vh - 300px)/var(--n) - 10px),78px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1vh,10px);width:100%}
+.card{background:rgba(18,16,43,.82);border-radius:14px;padding:6px 10px;display:flex;align-items:center;gap:10px;min-width:0}
+.card h3{flex:1;min-width:0;text-align:left;font-size:clamp(13px,1.5vw,22px);line-height:1.05;text-wrap:balance}
+.card h3 small{display:block;margin-top:4px;font-family:var(--mono);font-weight:400;font-size:clamp(10px,1.1vw,12px);letter-spacing:.06em;color:var(--lime)}
+.card .stack{flex:0 0 auto;width:min(64%,calc(var(--th)*1.621*4 + 18px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.card .tile{width:100%;font-size:10px;padding:4px;border-radius:8px}
 .card .tile span{display:none}
-@media (max-width:640px){.card{flex-direction:column;align-items:stretch;gap:6px}.card .stack{width:100%}.card h3 small{display:inline;margin-left:8px}}
+@media (max-width:640px){
+  .cards{--th:clamp(18px,calc((100vh - 260px)/var(--n) - 8px),36px);gap:4px}
+  .card{flex-direction:column;align-items:stretch;padding:4px 6px;gap:4px;border-radius:10px}
+  .card h3{font-size:12px}
+  .card h3 small{display:inline;margin:0 0 0 6px}
+  .card .stack{width:100%;gap:3px}
+}
 
 /* pyramid of profile photos */
 .pyr{--s:40px;--g:6px;display:flex;flex-direction:column;gap:12px;width:100%}
@@ -305,9 +311,9 @@ const slides = [
    R.forEach(r => { const k = +r.d.slice(5, 7) - 1; (by[k] = by[k] || []).push(r); });
    return `<div class="content wide"><div class="eyebrow pop" style="--i:0">Every VOTD of 2026, month by month</div>
    <div class="mrows">${Object.keys(by).map((k, j) => `<div class="mr pop" style="--i:${j + 1}"><div class="lab"><b>${MN[k]}</b><span>${by[k].length} VOTDs</span></div><div class="view"><div class="mtrack"><div class="half">${by[k].map(r => `<div title="${esc(r.t)} by ${esc(r.n)}">${tile(r)}</div>`).join('')}</div></div></div></div>`).join('')}</div></div>`; } },
- { theme: 't-violet', html: () => `<div class="content"><div class="eyebrow pop" style="--i:0">Most VOTDs in 2026</div>
-   <div class="h1 pop" style="--i:1;font-size:clamp(30px,5.4vw,68px)">${topP.length === 1 ? esc(topP[0][0].n) : topP.length + ' people had ' + Math.min(...topP.map(a => a.length)) + ' or more'}</div>
-   <div class="cards" style="--n:${topP.length}">${topP.map((a, k) => `<div class="card pop" style="--i:${k+2}"><h3>${esc(a[0].n)}<small>${a.length} VOTDs</small></h3><div class="stack">${a.map(tile).join('')}</div></div>`).join('')}</div></div>` },
+ { theme: 't-violet', html: () => `<div class="content wide"><div class="eyebrow pop" style="--i:0">Most VOTDs in 2026</div>
+   <div class="h1 pop" style="--i:1;font-size:clamp(26px,4.2vw,56px)">${topP.length === 1 ? esc(topP[0][0].n) : topP.length + ' people had ' + Math.min(...topP.map(a => a.length)) + ' or more'}</div>
+   <div class="cards" style="--n:${Math.ceil(topP.length / 2)}">${topP.map((a, k) => `<div class="card pop" style="--i:${k+2}"><h3>${esc(a[0].n)}<small>${a.length} VOTDs</small></h3><div class="stack">${a.map(tile).join('')}</div></div>`).join('')}</div></div>` },
  { theme: 't-sky', layout: el => layoutAvatars(el, P.filter(p => p.ft)), html: () => `<div class="avs" aria-hidden="true"></div><div class="content"><div class="eyebrow pop" style="--i:0">Fresh faces</div>
    <div class="big pop" style="--i:1" data-count="${S.first_timers}">0</div>
    <div class="h2 pop" style="--i:2">people won their first ever VOTD this year</div>
