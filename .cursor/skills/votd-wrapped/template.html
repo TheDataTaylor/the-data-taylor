@@ -40,6 +40,7 @@ html,body{height:100%;background:var(--ink);color:var(--cream);font-family:var(-
 .h1{font-weight:800;font-size:clamp(44px,9vw,128px);line-height:.92;letter-spacing:-.03em;text-wrap:balance}
 .h2{font-weight:800;font-size:clamp(26px,4.4vw,56px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
 .sub{font-size:clamp(16px,2.2vw,26px);font-weight:500;max-width:34ch;text-wrap:balance;opacity:.95}
+.updated{font-family:var(--mono);font-size:clamp(11px,1.3vw,14px);letter-spacing:.04em;opacity:.8}
 .plate{background:rgba(18,16,43,.78);backdrop-filter:blur(6px);padding:clamp(18px,3vw,36px) clamp(20px,4vw,52px);border-radius:28px}
 .t-lime .plate,.t-sky .plate{background:rgba(255,244,224,.82);color:var(--ink)}
 
@@ -300,7 +301,8 @@ const avHTML = p => esc(initials(p.n)) + (p.av ? `<img src="${esc(p.av)}" alt=""
 
 const slides = [
  { theme: 't-violet', html: () => wall(R, 5) + `<div class="content plate"><div class="eyebrow pop" style="--i:0">Tableau Public</div>
-   <h1 class="h1 pop" style="--i:1">VOTD<br>Wrapped<br>__YEAR__</h1><p class="sub pop" style="--i:2">A year of Visualizations of the Day, in numbers.</p></div>` },
+   <h1 class="h1 pop" style="--i:1">VOTD<br>Wrapped<br>__YEAR__</h1><p class="sub pop" style="--i:2">A year of Visualizations of the Day, in numbers.</p>
+   <p class="updated pop" style="--i:3">Last updated __UPDATED__</p></div>` },
  { theme: 't-coral', html: () => wall(R, 5, 'dim') + `<div class="content"><div class="eyebrow pop" style="--i:0">This year there were</div>
    <div class="big pop" style="--i:1" data-count="${S.total}">0</div><div class="h2 pop" style="--i:2">Visualizations of the Day</div></div>` },
  { theme: 't-lime', layout: el => layoutAvatars(el, P), html: () => `<div class="avs" aria-hidden="true"></div><div class="content"><div class="eyebrow pop" style="--i:0">Created by</div>

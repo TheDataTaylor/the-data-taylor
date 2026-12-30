@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Usage: python scripts/build.py data.xlsx YEAR out.html [template.html]"""
 import sys, json, html
+from datetime import datetime
 from pathlib import Path
 import pandas as pd
 
@@ -90,8 +91,10 @@ print(res)
 print(cnt.sort_values(ascending=False).head(8).rename(nm).to_string())
 print("team:", [(m["n"], m["yr"], m["all"]) for m in team])
 data = json.dumps(dict(res=res, rows=rows, people=people, team=team, prof=prof_data), ensure_ascii=False).replace("</", "<\\/")
-page = tpl.read_text(encoding="utf-8").replace("__DATA__", data).replace("__YEAR__", str(year))
-if "__DATA__" in page or "__YEAR__" in page:
+stamp = datetime.fromtimestamp(Path(xlsx).stat().st_mtime)
+updated = f"{stamp.day} {stamp.strftime('%B %Y, %H:%M')}"
+page = tpl.read_text(encoding="utf-8").replace("__DATA__", data).replace("__YEAR__", str(year)).replace("__UPDATED__", updated)
+if "__DATA__" in page or "__YEAR__" in page or "__UPDATED__" in page:
     raise SystemExit("template still has a placeholder after the build")
 Path(out).write_text(page, encoding="utf-8", newline="\n")
 print("wrote", out)
